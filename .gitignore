@@ -1,0 +1,6 @@
+.DS_Store
+.certs/
+.wrangler/
+node_modules/
+__pycache__/
+*.pyc

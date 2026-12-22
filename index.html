@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>互動發光蟻巢 AntFarm · 跨屏微生態觀察箱</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/app-icon.svg" />
+  <link rel="stylesheet" href="./styles/antfarm.css" />
+  <script src="./vendor/peerjs.min.js" defer></script>
+</head>
+<body>
+  <header class="hud-top">
+    <div class="brand">
+      <span class="dot"></span>
+      <h1>ANTFARM</h1>
+      <span id="conn-badge" class="badge">單機模式</span>
+      <button id="room-pill" class="room-pill" title="點擊複製手機配對連結">房號 ----</button>
+      <span id="env-badge" class="env-badge">🌡️ 24.4°C · 💧 68%</span>
+    </div>
+
+    <div class="controls">
+      <div class="segmented" role="group" aria-label="顯示模式">
+        <button class="seg-btn active" data-mode="wide">寬屏全景</button>
+        <button class="seg-btn" data-mode="mini">迷你畫框</button>
+        <button class="seg-btn" data-mode="holo">全息鏡像</button>
+      </div>
+
+      <button id="btn-theme" class="action-btn">🏜️ 琥珀沙層</button>
+      <button id="btn-day" class="action-btn">🌙 深夜活躍</button>
+      <button id="btn-trail" class="action-btn" title="切換滑鼠點擊拖曳：手繪費洛蒙軌跡 vs 投餌">✨ 畫費洛蒙：關</button>
+      <button id="btn-skirmish" class="action-btn skirmish-btn" title="右側地表召喚外來偵察蟻，觸發巨顎兵蟻警戒對峙！">⚔️ 偵察對峙</button>
+      <button id="btn-lamp" class="action-btn">🔦 觀察暖燈：關</button>
+      <button id="btn-mist" class="action-btn">💦 保濕噴霧</button>
+      <button id="btn-food-type" class="action-btn">🍯 琥珀花蜜</button>
+      <button id="btn-species" class="action-btn">🐜 螞蟻圖鑑</button>
+      <button id="btn-sound" class="action-btn">🔇 音效：關</button>
+      <button id="btn-inline-jar" class="action-btn">🍯 內嵌 3D 道具箱</button>
+      <button id="btn-qr" class="action-btn primary">📱 手機配對</button>
+      <button id="btn-lang" class="action-btn lang-btn" data-no-i18n="1" title="Switch Language">🌐 EN</button>
+    </div>
+  </header>
+
+  <main id="stage-wrap" class="stage-wrap mode-wide">
+    <div id="mini-bezel" class="mini-bezel">
+      <canvas id="antfarm-canvas"></canvas>
+      <div id="ant-card" class="ant-card" aria-live="polite"></div>
+      <div class="holo-guide">全息倒像模式：放上透明壓克力三角錐即可看到懸浮發光地下蟻巢</div>
+    </div>
+
+    <!-- 🐜 8 種發光線稿螞蟻圖鑑與編組 -->
+    <aside id="species-panel" class="species-panel" aria-label="螞蟻圖鑑選擇">
+      <div class="panel-header">
+        <div>
+          <h3>🐜 8 種發光螞蟻圖鑑</h3>
+          <p>自由增減蜜罐蟻、切葉蟻、巨顎行軍蟻與幽靈蟻（上限 36 隻）</p>
+        </div>
+        <button id="btn-close-species" class="icon-btn" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="preset-bar">
+        <button class="preset-btn" data-preset="classic">👑 經典生態巢</button>
+        <button class="preset-btn" data-preset="fungus">🍄 切葉菌圃團</button>
+        <button class="preset-btn" data-preset="legion">⚔️ 巨顎衛隊</button>
+        <button class="preset-btn" data-preset="prism">✨ 幻彩星塵群</button>
+      </div>
+
+      <div id="species-list" class="species-list"></div>
+    </aside>
+
+    <!-- 內嵌 3D 蟻巢道具箱抽屜 -->
+    <aside id="inline-jar-drawer" class="inline-drawer" aria-label="內嵌 3D 蟻巢道具箱">
+      <div class="drawer-header">
+        <span>🍯 3D 蟻巢道具箱（即時連動）</span>
+        <button id="btn-close-drawer" class="icon-btn" aria-label="關閉">✕</button>
+      </div>
+      <iframe id="inline-jar-iframe" title="3D AntFarm Toolbox"></iframe>
+    </aside>
+  </main>
+
+  <footer class="hud-bottom">
+    <span id="stats-line">60 FPS · 蟻后 1 · 工蟻 9 · 兵蟻 3 · 儲蜜蟻 4 · 幼蟲 4 · 儲糧 6 · 菌圃 Lv.1</span>
+    <span class="tip">點地表投餌 · 開啟「畫費洛蒙」可拖曳手繪光軌引導工蟻 · 雙擊玻璃釋放敲擊震波</span>
+  </footer>
+
+  <!-- QR Code 配對彈窗 -->
+  <div id="qr-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="qr-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="qr-title">📱 手機掃碼開啟 3D 蟻巢道具箱</h2>
+        <button id="btn-close-qr" class="icon-btn" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="qr-room-row">
+        <span>目前蟻巢房號</span>
+        <strong id="qr-room-code">----</strong>
+        <button id="btn-new-room" class="mini-btn">換新房號</button>
+      </div>
+
+      <div class="qr-box">
+        <canvas id="qr-canvas" width="220" height="220"></canvas>
+      </div>
+
+      <div class="qr-url-row">
+        <p id="qr-url-text" class="qr-url"></p>
+        <button id="btn-copy-url" class="mini-btn">複製連結</button>
+      </div>
+
+      <p id="qr-hint" class="qr-hint"></p>
+
+      <div class="modal-actions">
+        <button id="btn-qr-mode" class="action-btn">切換 HTTPS / HTTP</button>
+        <a id="link-open-jar" class="action-btn primary" href="./jar.html" target="_blank" rel="noopener">新分頁開 3D 道具箱</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script type="module" src="./src/antfarm/main.js"></script>
+</body>
+</html>

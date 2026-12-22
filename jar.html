@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>3D 糖蜜道具箱 · 3D AntFarm Toolbox</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/app-icon.svg" />
+  <link rel="stylesheet" href="./styles/jar.css" />
+  <script src="./vendor/peerjs.min.js" defer></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.min.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="jar-stage" class="jar-stage"></div>
+
+  <header class="top-bar">
+    <div class="meter-group">
+      <div class="fill-track" title="食物存量">
+        <div id="fill-bar" class="fill-bar"></div>
+      </div>
+      <span id="angle-readout" class="angle-readout">0°</span>
+    </div>
+    <div class="top-actions">
+      <button id="btn-knock" class="knock-btn" title="敲擊玻璃釋放警戒波或觸發雙巢偵察對峙！">🪵 敲擊警戒</button>
+      <button id="btn-jar-sound" class="sound-btn" data-no-i18n="1" title="音效" aria-label="音效">🔊</button>
+      <button id="btn-lang" class="sensor-btn lang-btn" data-no-i18n="1">🌐 EN</button>
+      <button id="btn-sensor" class="sensor-btn">🧭 啟用陀螺儀</button>
+    </div>
+  </header>
+
+  <div id="room-join-bar" class="room-join-bar">
+    <input id="room-input" type="text" maxlength="8" placeholder="輸入蟻巢 4 碼房號" autocomplete="off" />
+    <button id="btn-join-room" class="join-btn">連線</button>
+    <a class="tank-link" href="./index.html">開蟻巢缸 →</a>
+  </div>
+
+  <div id="feedback-pill" class="feedback-pill"></div>
+
+  <!-- ✨ 費洛蒙筆觸控板 -->
+  <div id="trail-overlay" class="tool-overlay">
+    <div id="trail-pad" class="touch-pad">
+      <div class="pad-guide">
+        <span class="big-icon">✨</span>
+        <div>滑動手繪發光費洛蒙路徑引導工蟻排隊</div>
+        <small>畫出從巢口通往餌料的光軌，工蟻會沿線成群搬運！</small>
+      </div>
+      <div id="trail-dot" class="pad-dot"></div>
+    </div>
+  </div>
+
+  <!-- 🔦 觀察暖燈控制板 -->
+  <div id="lamp-overlay" class="tool-overlay">
+    <button id="btn-lamp-toggle" class="torch-mode-btn">🔦 目前：觀察暖燈已關閉</button>
+    <div id="lamp-pad" class="touch-pad torch-pad">
+      <div class="pad-guide">
+        <div>滑動控制地下觀察光束位置，細看巢室與育嬰室！</div>
+        <small>柔和琥珀光束不會驚嚇工蟻與蟻后。</small>
+      </div>
+      <div id="lamp-dot" class="pad-dot torch"></div>
+    </div>
+  </div>
+
+  <!-- 💦 保濕噴霧覆蓋層 -->
+  <div id="mist-overlay" class="tool-overlay">
+    <button id="btn-big-mist" class="big-circle-btn">
+      <span class="big-icon">💦</span>
+      <span>按壓噴出保濕細霧</span>
+      <small>滋潤地底共生菌圃與土層，促進育嬰室新蟻孵化！</small>
+    </button>
+  </div>
+
+  <footer class="controls-dock">
+    <div id="sensor-hint" class="sensor-hint">歪斜手機或左右拖曳罐身倒餌料（立起自動補滿）</div>
+
+    <div class="slider-row">
+      <span>◀ 左倒</span>
+      <input id="tilt-slider" type="range" min="-105" max="105" value="0" step="1" aria-label="傾斜角度" />
+      <span>右倒 ▶</span>
+    </div>
+
+    <!-- 5 款蟻巢餌料 -->
+    <div class="pill-row jelly-grid">
+      <button class="pill active" data-food="honey_drop">🍯 花蜜</button>
+      <button class="pill" data-food="sugar_crystal">🍬 方糖</button>
+      <button class="pill" data-food="rose_leaf">🍃 玫瑰葉</button>
+      <button class="pill" data-food="protein_seed">🌰 果仁</button>
+      <button class="pill" data-food="glow_dew">🧪 藍甘露</button>
+    </div>
+
+    <!-- 4 大養蟻道具 -->
+    <div class="pill-row tool-row-4">
+      <button class="tool-btn active" data-tool="jar">🍯 糖蜜罐</button>
+      <button class="tool-btn" data-tool="trail">✨ 費洛蒙筆</button>
+      <button class="tool-btn" data-tool="lamp">🔦 觀察暖燈</button>
+      <button class="tool-btn" data-tool="mist">💦 保濕噴霧</button>
+    </div>
+  </footer>
+
+  <script type="module" src="./src/jar/main.js"></script>
+</body>
+</html>
